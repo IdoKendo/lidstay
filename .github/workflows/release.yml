@@ -1,0 +1,32 @@
+name: Release lidstay
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./...
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: v2.20.4
+          args: release --clean --skip=publish
+        env:
+          GORELEASER_CURRENT_TAG: ${{ github.event.release.tag_name }}
+      - name: Attach archives and checksums
+        run: gh release upload "$TAG" dist/*.tar.gz dist/checksums.txt --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}

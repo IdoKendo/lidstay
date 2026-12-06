@@ -1,0 +1,11 @@
+version: 2
+project_name: lidstay
+
+builds:
+  - binary: lidstay
+    env: [CGO_ENABLED=0]
+    goos: [darwin]
+    goarch: [arm64, amd64]
+
+checksum:
+  name_template: checksums.txt
